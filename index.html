@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAVACH | Subterranean Mine Rescue Command Center</title>
+  <meta name="description" content="AI-Powered Subterranean Mine Rescue Command Center Dashboard for Smart India Hackathon. Subterranean mapping, YOLOv8 vision, thermal-optical fusion, and LSTM predictive alert system." />
+
+  <!-- Google Fonts: Orbitron, Rajdhani, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body class="cyber-bg">
+  <div class="app-container">
+    
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div class="header-brand">
+        <div class="brand-icon-wrap">
+          <svg class="miner-helmet-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 4C14.0589 4 6 12.0589 6 22V32C6 33.1046 6.89543 34 8 34H40C41.1046 34 42 33.1046 42 32V22C42 12.0589 33.9411 4 24 4Z" stroke="#00ff9d" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M19 14H29V22H19V14Z" fill="#00ff9d" fill-opacity="0.2" stroke="#00ff9d" stroke-width="2"/>
+            <circle cx="24" cy="18" r="2.5" fill="#00e5ff"/>
+            <path d="M11 34V39C11 40.1046 11.8954 41 13 41H35C36.1046 41 37 40.1046 37 39V34" stroke="#00ff9d" stroke-width="2" stroke-linecap="round"/>
+            <line x1="24" y1="22" x2="24" y2="28" stroke="#00ff9d" stroke-width="2"/>
+            <circle cx="24" cy="28" r="1.5" fill="#00ff9d"/>
+            <circle cx="24" cy="18" r="6" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="2 2" class="lamp-glow"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-name">KAVACH</span>
+            <span class="brand-badge">SIH '26</span>
+          </div>
+          <span class="brand-subtitle">AI POWERED MINE RESCUE COMMAND CENTER</span>
+          <span class="brand-tagline">Locate • Assess • Save</span>
+        </div>
+      </div>
+
+      <!-- Center LSTM Alert Banner -->
+      <div class="alert-banner" id="lstmAlertBanner">
+        <div class="alert-icon-box">
+          <svg class="hazard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <circle cx="12" cy="17" r="1" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="alert-details">
+          <div class="alert-headline">
+            <span class="alert-title">LSTM Alert:</span>
+            <span class="countdown-timer" id="lstmCountdown">14 Mins to Explosive LEL</span>
+          </div>
+          <div class="alert-subline">
+            <span class="danger-dot"></span>
+            <span>CH4 Level Critical</span>
+            <span class="separator">|</span>
+            <span class="action-text">Take Immediate Action</span>
+          </div>
+        </div>
+        <button class="alert-dismiss-btn" id="audioAlarmToggle" title="Toggle Hazard Audio Alert">
+          <svg class="sound-icon sound-active" id="soundIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Right Controls: Battery Range, PDF Export, System Status -->
+      <div class="header-right-group">
+        <!-- Battery / Safe Return Range -->
+        <div class="telemetry-pill battery-widget">
+          <div class="pill-top">
+            <span class="pill-label">Safe Return Range</span>
+          </div>
+          <div class="pill-value-row">
+            <span class="range-stat" id="returnRangeValue">400m</span>
+            <div class="battery-visual">
+              <span class="battery-pct-label" id="batteryPct">Battery: 78%</span>
+              <div class="segmented-battery" id="batterySegments">
+                <span class="seg active"></span>
+                <span class="seg active"></span>
+                <span class="seg active"></span>
+                <span class="seg active"></span>
+                <span class="seg active"></span>
+                <span class="seg active"></span>
+                <span class="seg active"></span>
+                <span class="seg active"></span>
+                <span class="seg inactive"></span>
+                <span class="seg inactive"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GPT-4o AI Intelligence Quick Action Button -->
+        <button class="btn-action-gpt" id="btnQuickGptHeader" title="Open GPT-4o Predictive AI Engine">
+          <span class="sparkle-icon">⚡</span>
+          <div class="gpt-btn-text">
+            <span class="gpt-primary">GPT-4o Predict</span>
+            <span class="gpt-secondary">Safest Route AI</span>
+          </div>
+        </button>
+
+        <!-- Generate Incident Report PDF Button -->
+        <button class="btn-action-pdf" id="btnGenPdf">
+          <svg class="pdf-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <div class="pdf-btn-text">
+            <span class="pdf-primary">Generate Incident</span>
+            <span class="pdf-secondary">Report PDF</span>
+          </div>
+        </button>
+
+        <!-- System Clock & Status -->
+        <div class="system-meta">
+          <div class="status-indicator">
+            <span class="live-pulse-dot green"></span>
+            <span class="status-text">System Online</span>
+          </div>
+          <div class="clock-display" id="liveClock">13 Sep 2026 | 14:32:17</div>
+        </div>
+
+        <!-- Hamburger / Quick Menu -->
+        <button class="btn-icon-ghost" id="btnQuickMenu" title="Menu & Shortcuts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- BODY WRAPPER: SIDEBAR + 3-PANEL GRID -->
+    <div class="main-layout">
+      
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar-nav">
+        <!-- Navigation Menu -->
+        <nav class="nav-menu">
+          <button class="nav-item active" data-tab="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-item" data-tab="mapview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+            <span>Map View</span>
+          </button>
+          <button class="nav-item" data-tab="camerafeeds">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+            <span>Camera Feeds</span>
+          </button>
+          <button class="nav-item" data-tab="analytics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10H12V2z"></path><path d="M12 12L2.5 7.5"></path><path d="M12 12v9.5"></path></svg>
+            <span>AI Analytics</span>
+          </button>
+          <button class="nav-item" data-tab="rovercontrol">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8M8 12h8"></path></svg>
+            <span>Rover Control</span>
+          </button>
+          <button class="nav-item" data-tab="incidentlog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+            <span>Incident Log</span>
+          </button>
+          <button class="nav-item" data-tab="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <!-- Rover Status Card -->
+        <div class="sidebar-card rover-telemetry-card">
+          <div class="card-header-mini">
+            <div class="card-title-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                <circle cx="6" cy="18" r="2"></circle>
+                <circle cx="18" cy="18" r="2"></circle>
+                <path d="M12 6V2m-4 0h8"></path>
+              </svg>
+              <span>Rover Status</span>
+            </div>
+            <span class="status-badge-inline"><span class="tiny-dot green"></span> Online</span>
+          </div>
+
+          <div class="rover-battery-row">
+            <div class="stat-label-flex">
+              <span>Battery</span>
+              <span class="neon-cyan-text font-mono">78%</span>
+            </div>
+            <div class="linear-progress-bar">
+              <div class="progress-fill cyan-glow" style="width: 78%;"></div>
+            </div>
+          </div>
+
+          <div class="telemetry-coords">
+            <div class="coord-item">
+              <span class="coord-label">Position</span>
+              <span class="coord-val font-mono">Lat: 23.4567 Long: 85.1234</span>
+            </div>
+            <div class="coord-item">
+              <span class="coord-label">Depth</span>
+              <span class="coord-val font-mono depth-val">-312 m</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Team Deployment Card -->
+        <div class="sidebar-card teams-card">
+          <div class="card-header-mini">
+            <span class="card-title-text">Rescue Teams</span>
+          </div>
+          <div class="team-list">
+            <div class="team-item">
+              <span class="team-dot green"></span>
+              <span class="team-name">Rescue Team 1</span>
+              <span class="team-dist font-mono">2.8 km</span>
+            </div>
+            <div class="team-item">
+              <span class="team-dot red"></span>
+              <span class="team-name">Rescue Team 2</span>
+              <span class="team-dist font-mono">5.4 km</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subterranean Personnel / Workers Manifest -->
+        <div class="sidebar-card personnel-card">
+          <div class="card-header-mini">
+            <div class="card-title-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#00ff9d" stroke-width="2" width="14" height="14">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span>Miners On-Site (3)</span>
+            </div>
+            <span class="status-badge-inline"><span class="tiny-dot red"></span> 1 Critical</span>
+          </div>
+          <div class="personnel-list">
+            <div class="person-item critical" data-worker="M-104" title="Click to view bio-telemetry">
+              <span class="worker-helmet red">⛑</span>
+              <div class="worker-meta">
+                <span class="worker-name">M-104 (R. Sharma)</span>
+                <span class="worker-status red-text">Trapped • T-Section B</span>
+                <span class="worker-coords font-mono">23.4578°N, 85.1245°E (-314m)</span>
+              </div>
+            </div>
+            <div class="person-item injured" data-worker="M-109" title="Click to view bio-telemetry">
+              <span class="worker-helmet yellow">⛑</span>
+              <div class="worker-meta">
+                <span class="worker-name">M-109 (A. Kumar)</span>
+                <span class="worker-status yellow-text">Injured • Gallery 3</span>
+                <span class="worker-coords font-mono">23.4562°N, 85.1228°E (-310m)</span>
+              </div>
+            </div>
+            <div class="person-item safe" data-worker="M-112" title="Click to view bio-telemetry">
+              <span class="worker-helmet green">⛑</span>
+              <div class="worker-meta">
+                <span class="worker-name">M-112 (V. Singh)</span>
+                <span class="worker-status green-text">Evac Staging • Main Shaft</span>
+                <span class="worker-coords font-mono">23.4548°N, 85.1205°E (-45m)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Footer Tagline -->
+        <div class="sidebar-footer">
+          <div class="slogan-art">
+            <svg viewBox="0 0 100 28" fill="none" class="mountain-vector">
+              <path d="M2 26 L22 6 L38 20 L58 2 L80 26 Z" stroke="#00e5ff" stroke-width="1.5" fill="rgba(0, 229, 255, 0.05)" stroke-linejoin="round"/>
+              <path d="M48 26 L62 12 L74 26 Z" stroke="#00ff9d" stroke-width="1" fill="rgba(0, 255, 157, 0.08)"/>
+            </svg>
+          </div>
+          <div class="footer-motto">Every Second Counts</div>
+          <div class="footer-pillars">Modular | Autonomous | Life Saving</div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT VIEW (DASHBOARD 3-PANEL GRID) -->
+      <main class="dashboard-grid" id="mainDashboardView">
+        
+        <!-- ==================================================== -->
+        <!-- LEFT PANEL (50% WIDTH): 2D UNDERGROUND MINE MAP -->
+        <!-- ==================================================== -->
+        <section class="panel panel-left-map">
+          <!-- Panel Header -->
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <div class="icon-frame">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                  <circle cx="6" cy="18" r="2"></circle>
+                  <circle cx="18" cy="18" r="2"></circle>
+                  <path d="M12 6V2"></path>
+                </svg>
+              </div>
+              <h2 class="panel-heading">2D Underground Mine Map</h2>
+              
+              <!-- Level Dropdown Selector -->
+              <div class="level-dropdown-wrap">
+                <select id="levelSelect" class="level-selector">
+                  <option value="level-3" selected>Level -3 (312m)</option>
+                  <option value="level-2">Level -2 (198m)</option>
+                  <option value="level-1">Level -1 (85m)</option>
+                </select>
+                <svg class="dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Map Header Legend Bar -->
+            <div class="map-top-legend">
+              <span class="legend-badge"><span class="dot-legend blue"></span> Rover</span>
+              <span class="legend-badge"><span class="line-legend green"></span> Safe Zone</span>
+              <span class="legend-badge"><span class="cross-legend red">✕</span> SOS Node</span>
+              <span class="legend-badge"><span class="line-legend slate"></span> Tunnel</span>
+            </div>
+          </div>
+
+          <!-- Map Viewport Canvas Container -->
+          <div class="map-viewport" id="mapViewport">
+            <!-- Compass Rose (Top Left) -->
+            <div class="compass-rose">
+              <svg viewBox="0 0 60 60" class="compass-svg">
+                <circle cx="30" cy="30" r="26" stroke="#1c304a" stroke-width="1.5" fill="rgba(8, 14, 24, 0.75)" />
+                <circle cx="30" cy="30" r="20" stroke="#00e5ff" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.6"/>
+                <line x1="30" y1="4" x2="30" y2="56" stroke="#1c304a" stroke-width="1" />
+                <line x1="4" y1="30" x2="56" y2="30" stroke="#1c304a" stroke-width="1" />
+                <!-- North Arrow -->
+                <polygon points="30,8 33,26 30,22 27,26" fill="#00e5ff" />
+                <polygon points="30,52 33,34 30,38 27,34" fill="#64748b" />
+                <text x="30" y="7" text-anchor="middle" class="compass-letter">N</text>
+                <text x="54" y="33" text-anchor="middle" class="compass-letter">E</text>
+                <text x="30" y="59" text-anchor="middle" class="compass-letter">S</text>
+                <text x="7" y="33" text-anchor="middle" class="compass-letter">W</text>
+              </svg>
+            </div>
+
+            <!-- Map Action Controls Overlay (Top Right) -->
+            <div class="map-floating-controls">
+              <button class="map-btn" id="btnZoomIn" title="Zoom In">+</button>
+              <button class="map-btn" id="btnZoomOut" title="Zoom Out">−</button>
+              <button class="map-btn" id="btnToggleLayers" title="Toggle Hazards Layer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+              </button>
+              <button class="map-btn map-btn-safe-path" id="btnToggleSafeVector" title="Toggle AI Safest Evacuation Path (GPT-4o)">
+                <span style="color:#00e5ff; font-weight:800; font-size:12px;">🧭</span>
+              </button>
+              <button class="map-btn" id="btnResetMap" title="Recenter View">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              </button>
+            </div>
+
+            <!-- The Underground Mine Map SVG Canvas -->
+            <svg id="mineMapSvg" class="mine-map-svg" viewBox="0 0 820 620" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <!-- Neon Glow Filter for Safe Zone -->
+                <filter id="neonGlowGreen" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                  <feMerge>
+                    <feMergeNode in="coloredBlur"/>
+                    <feMergeNode in="coloredBlur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+                <!-- Neon Glow Filter for Rover Pulse -->
+                <filter id="neonGlowBlue" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="4" result="blueBlur"/>
+                  <feMerge>
+                    <feMergeNode in="blueBlur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+                <!-- Hazard Striped Pattern for Blocked Tunnels -->
+                <pattern id="blockedHatch" width="12" height="12" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="12" stroke="#ff2a55" stroke-width="3" opacity="0.4"/>
+                  <line x1="6" y1="0" x2="6" y2="12" stroke="#131e30" stroke-width="3" />
+                </pattern>
+                <!-- Rock Texture Pattern -->
+                <radialGradient id="roverGlowRadial" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#00e5ff" stop-opacity="1"/>
+                  <stop offset="40%" stop-color="#0088ff" stop-opacity="0.8"/>
+                  <stop offset="100%" stop-color="#0088ff" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <!-- SUBTERRANEAN GRID BACKGROUND -->
+              <g class="subterranean-grid" opacity="0.18">
+                <line x1="0" y1="100" x2="820" y2="100" stroke="#1d3454" stroke-width="1" stroke-dasharray="4 6"/>
+                <line x1="0" y1="200" x2="820" y2="200" stroke="#1d3454" stroke-width="1" stroke-dasharray="4 6"/>
+                <line x1="0" y1="300" x2="820" y2="300" stroke="#1d3454" stroke-width="1" stroke-dasharray="4 6"/>
+                <line x1="0" y1="400" x2="820" y2="400" stroke="#1d3454" stroke-width="1" stroke-dasharray="4 6"/>
+                <line x1="0" y1="500" x2="820" y2="500" stroke="#1d3454" stroke-width="1" stroke-dasharray="4 6"/>
+                
+                <line x1="100" y1="0" x2="100" y2="620" stroke="#1d3454" stroke-width="1" stroke-dasharray="4 6"/>
+                <line x1="200" y1="0" x2="200" y2="620" stroke="#1d3454" stroke-width="1" stroke-dasharray="4 6"/>
+                <line x1="300" y1="0" x2="300" y2="620" stroke="#1d3454" stroke-width="1" stroke-dasharray="4 6"/>
+                <line x1="400" y1="0" x2="400" y2="620" stroke="#1d3454" stroke-width="1" stroke-dasharray="4 6"/>
+                <line x1="500" y1="0" x2="500" y2="620" stroke="#1d3454" stroke-width="1" stroke-dasharray="4 6"/>
+                <line x1="600" y1="0" x2="600" y2="620" stroke="#1d3454" stroke-width="1" stroke-dasharray="4 6"/>
+                <line x1="700" y1="0" x2="700" y2="620" stroke="#1d3454" stroke-width="1" stroke-dasharray="4 6"/>
+              </g>
+
+              <!-- MINE TUNNEL NETWORK (Outer Walls / Excavation Corridor) -->
+              <g id="mineTunnelWalls" class="tunnel-system">
+                <!-- North Shaft / Main Entrance Gallery -->
+                <path d="M 180 50 L 180 180 L 195 240 L 235 300 L 245 350 L 275 420 L 285 470 L 265 520 L 390 520 L 400 480 L 365 420 L 345 330 L 330 250 L 310 180 L 350 180 L 440 160 L 520 180 L 580 160 L 620 180 L 620 280 L 570 320 L 550 420 L 580 480 L 560 550 L 510 550 L 480 460 L 485 360 L 445 300 L 400 280 L 370 280 L 335 300" 
+                      fill="none" stroke="#12243d" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- Complex Subterranean Galleries matching Figma Map -->
+                <!-- West Shaft network -->
+                <path d="M 180 100 L 130 160 L 150 220 L 110 260 L 140 310 L 120 370 L 170 390 L 130 460 L 170 510"
+                      fill="none" stroke="#152b47" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+                
+                <path d="M 180 180 L 235 220 L 210 270 L 270 280 L 255 330"
+                      fill="none" stroke="#142842" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- East Tunnel Complex -->
+                <path d="M 310 180 L 350 170 L 430 150 L 440 100 L 520 90 L 540 160 L 580 160 L 610 110 L 640 130 L 630 220 L 580 250 L 630 330 L 600 410 L 630 470 L 610 540 L 560 570"
+                      fill="none" stroke="#152a46" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- Crosscuts & Central Shafts -->
+                <path d="M 440 160 L 430 240 L 480 280 L 450 360 L 490 410 L 470 500"
+                      fill="none" stroke="#12253e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <path d="M 520 180 L 540 260 L 520 340 L 540 430 L 500 480"
+                      fill="none" stroke="#152945" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+
+                <!-- Inner Walkable Corridor (Subtle Lighter Track) -->
+                <path d="M 180 50 L 180 180 L 235 240 L 235 300 L 265 325 L 270 410 L 285 470 L 270 515 L 385 515 L 390 475 L 355 420 L 340 335 L 320 250 L 310 180 L 430 155 L 530 165 L 610 170 L 615 280 L 565 320 L 545 420 L 575 480 L 555 545 L 515 545 L 485 460 L 485 365 L 440 300 L 390 280 L 340 300"
+                      fill="none" stroke="#1c3961" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+
+                <!-- Secondary Tunnel Branches (Rough Excavations) -->
+                <path d="M 235 300 L 200 315 L 185 350 L 210 380 L 245 375" 
+                      fill="none" stroke="#1c3961" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+
+                <path d="M 390 280 L 415 340 L 390 380 L 360 410"
+                      fill="none" stroke="#1c3961" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+
+                <path d="M 540 260 L 490 260 L 470 300"
+                      fill="none" stroke="#1c3961" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+              </g>
+
+              <!-- BLOCKED SECTIONS & DEBRIS HAZARDS -->
+              <g id="hazardsGroup" class="hazards-layer">
+                <!-- Collapsed Section / High Risk at East Gallery -->
+                <g transform="translate(485, 360)">
+                  <rect x="-24" y="-12" width="48" height="24" fill="url(#blockedHatch)" rx="3" stroke="#ff2a55" stroke-width="1.2"/>
+                  <!-- Warning triangle badge -->
+                  <g transform="translate(18, -4)">
+                    <polygon points="0,-10 -9,6 9,6" fill="rgba(255, 42, 85, 0.2)" stroke="#ff2a55" stroke-width="1.5"/>
+                    <line x1="0" y1="-5" x2="0" y2="0" stroke="#ff2a55" stroke-width="1.5"/>
+                    <circle cx="0" cy="3" r="0.8" fill="#ff2a55"/>
+                  </g>
+                  <text x="35" y="-5" fill="#ff4d6d" class="hazard-label font-mono font-bold" font-size="11">Collapsed Section</text>
+                  <text x="35" y="8" fill="#ff2a55" opacity="0.85" font-size="9">(High Risk)</text>
+                </g>
+
+                <!-- Rock Debris clusters -->
+                <g transform="translate(415, 375)" fill="#475569" stroke="#64748b" stroke-width="1">
+                  <polygon points="0,0 8,-4 14,2 10,8 2,6"/>
+                  <polygon points="12,3 18,0 22,6 16,10"/>
+                  <polygon points="-6,2 -1,6 -4,11 -10,8"/>
+                </g>
+
+                <g transform="translate(265, 435)" fill="#475569" stroke="#64748b" stroke-width="1">
+                  <polygon points="0,0 7,-3 11,3 8,8 2,5"/>
+                  <polygon points="-5,1 -1,5 -3,9 -8,6"/>
+                </g>
+
+                <!-- Dropped SOS Node at East Tunnel Entry (Red 'X') -->
+                <g id="sosNodeGroup" transform="translate(525, 175)" class="sos-marker-group">
+                  <circle cx="0" cy="0" r="14" fill="rgba(255, 42, 85, 0.15)" stroke="#ff2a55" stroke-width="1.5" class="sos-pulse-ring"/>
+                  <line x1="-6" y1="-6" x2="6" y2="6" stroke="#ff2a55" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="6" y1="-6" x2="-6" y2="6" stroke="#ff2a55" stroke-width="3" stroke-linecap="round"/>
+                  <text x="14" y="4" fill="#ff2a55" class="font-mono font-bold sos-node-label" font-size="11">Dropped SOS Node</text>
+                </g>
+              </g>
+
+              <!-- MAIN SHAFT (0m) ENTRY ANNOTATION -->
+              <g transform="translate(180, 48)">
+                <line x1="0" y1="12" x2="0" y2="-12" stroke="#00ff9d" stroke-width="2.5" marker-end="url(#arrowNorth)"/>
+                <path d="M-6, -6 L0, -16 L6, -6" fill="none" stroke="#00ff9d" stroke-width="2.5" stroke-linejoin="round"/>
+                <text x="14" y="-2" fill="#94a3b8" font-size="12" class="font-mono">Main Shaft</text>
+                <text x="14" y="11" fill="#00ff9d" font-size="10" class="font-mono">(0m)</text>
+              </g>
+
+              <!-- BREATHABLE SAFE ZONE TRAIL (Green Glowing Path) -->
+              <path id="safeZoneTrail" 
+                    d="M 180 50 L 180 180 L 235 240 L 235 300 L 265 325 L 270 410" 
+                    fill="none" 
+                    stroke="#00ff9d" 
+                    stroke-width="4.5" 
+                    stroke-linecap="round" 
+                    stroke-linejoin="round" 
+                    filter="url(#neonGlowGreen)"
+                    class="safe-zone-trail"/>
+
+              <!-- Additional Branch of Safe Zone -->
+              <path d="M 265 325 L 285 410 L 280 470" 
+                    fill="none" 
+                    stroke="#00ff9d" 
+                    stroke-width="3.5" 
+                    stroke-linecap="round" 
+                    stroke-linejoin="round" 
+                    opacity="0.85"
+                    filter="url(#neonGlowGreen)"/>
+
+              <!-- Safe Zone Label Annotation Card -->
+              <g transform="translate(145, 290)">
+                <rect x="-8" y="-12" width="75" height="24" rx="4" fill="rgba(6, 26, 18, 0.85)" stroke="#00ff9d" stroke-width="1.2"/>
+                <text x="29" y="-1" fill="#00ff9d" font-size="9" text-anchor="middle" font-weight="600" class="font-mono">Breathable</text>
+                <text x="29" y="8" fill="#00ff9d" font-size="9" text-anchor="middle" font-weight="600" class="font-mono">Safe Zone</text>
+                <line x1="67" y1="0" x2="88" y2="16" stroke="#00ff9d" stroke-width="1.2" stroke-dasharray="2 2"/>
+                <circle cx="88" cy="16" r="2" fill="#00ff9d"/>
+              </g>
+
+              <!-- SUBTERRANEAN WORKERS / MINERS ON-SITE (Interactive Markers) -->
+              <g id="mineWorkersGroup" class="workers-layer">
+                <!-- Miner #1 (Trapped): M-104 (R. Sharma) at T-Section B -->
+                <g class="worker-marker trapped" transform="translate(285, 415)" data-id="M-104" cursor="pointer">
+                  <circle cx="0" cy="0" r="14" fill="rgba(255, 42, 85, 0.25)" stroke="#ff2a55" stroke-width="1.8" class="worker-pulse-ring"/>
+                  <circle cx="0" cy="0" r="7" fill="#ff2a55"/>
+                  <text x="0" y="3" font-size="9" text-anchor="middle" fill="#fff" font-weight="bold">⛑</text>
+                  <!-- Tag -->
+                  <g transform="translate(14, -8)">
+                    <rect x="0" y="-11" width="130" height="22" rx="3" fill="rgba(10, 16, 26, 0.92)" stroke="#ff2a55" stroke-width="1.2"/>
+                    <text x="6" y="4" fill="#ff4d6d" font-size="9.5" font-weight="700" class="font-mono">M-104: Trapped (42.6m)</text>
+                    <text x="6" y="18" fill="#94a3b8" font-size="7.5" class="font-mono">Lat: 23.4578 Long: 85.1245</text>
+                  </g>
+                </g>
+
+                <!-- Miner #2 (Injured): M-109 (A. Kumar) at Gallery 3 -->
+                <g class="worker-marker injured" transform="translate(450, 290)" data-id="M-109" cursor="pointer">
+                  <circle cx="0" cy="0" r="13" fill="rgba(255, 184, 0, 0.22)" stroke="#ffb800" stroke-width="1.6" class="worker-pulse-ring"/>
+                  <circle cx="0" cy="0" r="6.5" fill="#ffb800"/>
+                  <text x="0" y="3" font-size="8.5" text-anchor="middle" fill="#000" font-weight="bold">⛑</text>
+                  <g transform="translate(14, -8)">
+                    <rect x="0" y="-11" width="124" height="22" rx="3" fill="rgba(10, 16, 26, 0.92)" stroke="#ffb800" stroke-width="1.2"/>
+                    <text x="6" y="4" fill="#ffb800" font-size="9.5" font-weight="700" class="font-mono">M-109: Injured (Gal. 3)</text>
+                    <text x="6" y="18" fill="#94a3b8" font-size="7.5" class="font-mono">Lat: 23.4562 Long: 85.1228</text>
+                  </g>
+                </g>
+
+                <!-- Miner #3 (Evac Staging): M-112 (V. Singh) at Main Shaft -->
+                <g class="worker-marker safe" transform="translate(195, 115)" data-id="M-112" cursor="pointer">
+                  <circle cx="0" cy="0" r="12" fill="rgba(0, 255, 157, 0.2)" stroke="#00ff9d" stroke-width="1.5"/>
+                  <circle cx="0" cy="0" r="6" fill="#00ff9d"/>
+                  <text x="0" y="2.5" font-size="8" text-anchor="middle" fill="#000" font-weight="bold">⛑</text>
+                  <g transform="translate(14, -8)">
+                    <rect x="0" y="-11" width="118" height="22" rx="3" fill="rgba(10, 16, 26, 0.92)" stroke="#00ff9d" stroke-width="1.2"/>
+                    <text x="6" y="4" fill="#00ff9d" font-size="9.5" font-weight="700" class="font-mono">M-112: Evac Staging</text>
+                    <text x="6" y="18" fill="#94a3b8" font-size="7.5" class="font-mono">Lat: 23.4548 Long: 85.1205</text>
+                  </g>
+                </g>
+              </g>
+
+              <!-- AI-CALCULATED DYNAMIC SAFEST EVACUATION PATH (GPT-4o) -->
+              <path id="aiEvacuationVector" class="ai-evacuation-vector" 
+                    d="M 235 300 L 195 240 L 180 180 L 180 50" 
+                    fill="none" stroke="#00e5ff" stroke-width="6" stroke-dasharray="10 6" 
+                    stroke-linecap="round" opacity="1" filter="url(#neonGlowBlue)">
+                <animate attributeName="stroke-dashoffset" values="64; 0" dur="1.2s" repeatCount="indefinite" />
+              </path>
+
+              <!-- ROVER POSITION (Glowing Blue Pulsing Dot - MOUSE DRAGGABLE) -->
+              <g id="roverPositionGroup" transform="translate(265, 325)" class="rover-marker-group draggable-rover" cursor="grab">
+                <!-- Sonar expanding rings -->
+                <circle cx="0" cy="0" r="28" fill="none" stroke="#00e5ff" stroke-width="1" class="rover-radar-ring ring-3"/>
+                <circle cx="0" cy="0" r="18" fill="none" stroke="#00e5ff" stroke-width="1.5" class="rover-radar-ring ring-2"/>
+                <circle cx="0" cy="0" r="10" fill="none" stroke="#00e5ff" stroke-width="2" class="rover-radar-ring ring-1"/>
+                
+                <!-- Glowing rover center core -->
+                <circle cx="0" cy="0" r="9" fill="#00e5ff" filter="url(#neonGlowBlue)" class="rover-core-dot"/>
+                <circle cx="0" cy="0" r="4.5" fill="#ffffff"/>
+
+                <!-- FLOATING HUD NEAR THE ROVER DOT: CH4, O2, CO, TEMP -->
+                <g class="floating-rover-hud" transform="translate(18, -18)">
+                  <rect x="0" y="-14" width="186" height="26" rx="4" fill="rgba(6, 14, 24, 0.94)" stroke="#00e5ff" stroke-width="1.5" class="hud-box"/>
+                  <text x="7" y="3" fill="#e2e8f0" font-size="10" font-weight="700" class="font-mono">
+                    <tspan fill="#38bdf8">CH4:</tspan><tspan id="hudCh4Val" fill="#ffb800">3.5%</tspan> 
+                    <tspan fill="#34d399">O2:</tspan><tspan id="hudO2Val" fill="#00ff9d">19.1%</tspan> 
+                    <tspan fill="#f87171">CO:</tspan><tspan id="hudCoVal" fill="#f87171">42p</tspan> 
+                    <tspan fill="#64748b">|</tspan><tspan id="hudTempVal" fill="#38bdf8">38°C</tspan>
+                  </text>
+                  <!-- HUD Anchor line -->
+                  <polyline points="0,-1 -8,10 -15,14" fill="none" stroke="#00e5ff" stroke-width="1.2"/>
+                  <circle cx="-15" cy="14" r="1.5" fill="#00e5ff"/>
+                </g>
+              </g>
+
+              <!-- BOTTOM MAP LEGEND & SCALE BAR -->
+              <g class="map-bottom-scale" transform="translate(230, 580)">
+                <!-- Scale bar -->
+                <line x1="0" y1="0" x2="160" y2="0" stroke="#64748b" stroke-width="2"/>
+                <line x1="0" y1="-4" x2="0" y2="4" stroke="#64748b" stroke-width="2"/>
+                <line x1="40" y1="-3" x2="40" y2="3" stroke="#64748b" stroke-width="1.5"/>
+                <line x1="80" y1="-4" x2="80" y2="4" stroke="#64748b" stroke-width="2"/>
+                <line x1="120" y1="-3" x2="120" y2="3" stroke="#64748b" stroke-width="1.5"/>
+                <line x1="160" y1="-4" x2="160" y2="4" stroke="#64748b" stroke-width="2"/>
+                
+                <text x="0" y="14" fill="#64748b" font-size="9" text-anchor="middle" class="font-mono">0</text>
+                <text x="40" y="14" fill="#64748b" font-size="9" text-anchor="middle" class="font-mono">50</text>
+                <text x="80" y="14" fill="#64748b" font-size="9" text-anchor="middle" class="font-mono">100</text>
+                <text x="120" y="14" fill="#64748b" font-size="9" text-anchor="middle" class="font-mono">150</text>
+                <text x="160" y="14" fill="#64748b" font-size="9" text-anchor="middle" class="font-mono">200 m</text>
+              </g>
+            </svg>
+
+            <!-- Bottom Left Detailed Legend Box -->
+            <div class="map-detailed-legend">
+              <div class="legend-row"><span class="legend-circle blue-glow"></span><span>Rover Path</span></div>
+              <div class="legend-row"><span class="legend-bar green-glow"></span><span>Safe Zone (Breathable)</span></div>
+              <div class="legend-row"><span class="legend-x red-glow">✕</span><span>SOS Node (Dropped)</span></div>
+              <div class="legend-row"><span class="legend-box-hatch"></span><span>Blocked Tunnel</span></div>
+              <div class="legend-row"><span class="legend-debris-icon">⬡</span><span>Rocks / Debris</span></div>
+            </div>
+
+            <!-- Picture-In-Picture Mini-Map Radar (Bottom Right) -->
+            <div class="pip-minimap-frame">
+              <svg viewBox="0 0 100 80" class="minimap-svg">
+                <rect width="100" height="80" fill="#070f1a" stroke="#1c304a" stroke-width="1" rx="4"/>
+                <path d="M 25 10 L 25 30 L 45 40 L 50 65 L 65 65" fill="none" stroke="#2a456c" stroke-width="3"/>
+                <path d="M 25 10 L 25 30 L 45 40 L 50 65" fill="none" stroke="#00ff9d" stroke-width="1.8"/>
+                <circle cx="45" cy="40" r="3" fill="#00e5ff" class="mini-rover-dot"/>
+                <text x="80" y="55" fill="#ff2a55" font-size="9" font-weight="bold">✕</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================== -->
+        <!-- RIGHT COLUMN: 2 STACKED PANELS -->
+        <!-- ==================================================== -->
+        <div class="panel-right-col">
+          
+          <!-- TOP RIGHT PANEL: THERMAL-OPTICAL FUSION CAMERA -->
+          <section class="panel panel-thermal-optical">
+            <!-- Header -->
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <div class="icon-frame">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 7l-7 5 7 5V7z"></path>
+                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                  </svg>
+                </div>
+                <h3 class="panel-heading">Thermal-Optical Fusion Camera</h3>
+              </div>
+              <div class="feed-badges">
+                <span class="live-badge"><span class="tiny-dot red"></span> LIVE</span>
+                <span class="quality-badge">HD</span>
+              </div>
+            </div>
+
+            <!-- Fusion Viewport Container -->
+            <div class="camera-feed-viewport" id="fusionViewport">
+              <!-- Dynamic Rover Floodlight Beam (Illuminates Dark Mine Tunnel) -->
+              <div class="rover-headlight-beam active" id="fusionHeadlightBeam"></div>
+
+              <!-- Real Subterranean Mine Drive Video Feeds (Plays smoothly & continuously as a live stream) -->
+              <video id="opticalVideoFeed" class="camera-img-layer optical-video" src="/assets/mine_tunnel_drive.webm" poster="/assets/optical_tunnel.jpg" loop muted playsinline autoplay preload="auto"></video>
+              <video id="thermalVideoFeed" class="camera-img-layer thermal-video split-view" src="/assets/mine_tunnel_drive.webm" poster="/assets/thermal_tunnel.jpg" loop muted playsinline autoplay preload="auto"></video>
+
+              <!-- High-Res Fallback Still Layers (For static standby) -->
+              <img src="/assets/optical_tunnel.jpg" alt="Underground Optical Tunnel Feed" class="camera-img-layer optical-layer" id="opticalLayerImg" style="display: none;" />
+              <img src="/assets/thermal_tunnel.jpg" alt="Underground Thermal Heatmap Feed" class="camera-img-layer thermal-layer split-view" id="thermalLayerImg" style="display: none;" />
+
+              <!-- Split Curtain Wipe Divider (Drag or slider controlled) -->
+              <div class="split-curtain-divider" id="splitDivider" style="left: 50%;">
+                <div class="split-line"></div>
+                <div class="split-handle" title="Drag to adjust split comparison">
+                  <span class="split-arrow">◀</span>
+                  <span class="split-label">SPLIT</span>
+                  <span class="split-arrow">▶</span>
+                </div>
+              </div>
+
+              <!-- Crosshairs HUD Reticle Overlay -->
+              <div class="reticle-hud">
+                <div class="reticle-center"></div>
+                <div class="reticle-lines">
+                  <span class="top"></span>
+                  <span class="bottom"></span>
+                  <span class="left"></span>
+                  <span class="right"></span>
+                </div>
+              </div>
+
+              <!-- Thermal Temperature Scale Bar on Left (0°C to 60°C) -->
+              <div class="thermal-scale-bar">
+                <div class="scale-ticks">
+                  <span class="temp-val">60°C</span>
+                  <span class="temp-val">40°C</span>
+                  <span class="temp-val">20°C</span>
+                  <span class="temp-val">0°C</span>
+                </div>
+                <div class="temp-gradient-bar"></div>
+              </div>
+
+              <!-- PiP Thermal Miniature (Top Left) -->
+              <div class="pip-thermal-corner">
+                <img src="/assets/thermal_tunnel.jpg" alt="Thermal PiP" />
+                <span class="pip-label">FLIR-IR</span>
+              </div>
+
+              <!-- Timestamp Overlay -->
+              <div class="camera-timestamp" id="thermalTimestamp">2026-09-13 14:32:17</div>
+            </div>
+
+            <!-- Fusion Control Slider & Mode Buttons -->
+            <div class="fusion-controls-bar">
+              <div class="fusion-buttons">
+                <button class="btn-toggle-feed active" id="btnSplitMode" title="Split Screen Wipe: 100% Crisp Optical + 100% Crisp Thermal">Split Wipe</button>
+                <button class="btn-toggle-feed" id="btnOpticalMode" title="100% Optical HD Camera">Optical HD</button>
+                <button class="btn-toggle-feed" id="btnThermalMode" title="100% Thermal FLIR Camera">Thermal IR</button>
+                <button class="btn-toggle-feed" id="btnFusionBlendMode" title="Dynamic Alpha Fusion">Alpha Blend</button>
+              </div>
+
+              <!-- Interactive Blend / Split Position Slider -->
+              <div class="slider-container">
+                <span class="slider-label" id="sliderLabelText">Split Pos</span>
+                <input type="range" id="fusionBlendSlider" min="0" max="100" value="50" class="cyber-range-slider" />
+                <span class="slider-pct" id="fusionBlendPct">50%</span>
+              </div>
+
+              <!-- Extra Tool Buttons: Headlight, HUD toggle, Snapshot, Expand -->
+              <div class="feed-tool-buttons">
+                <button class="btn-icon-tiny active" id="btnToggleHeadlight" title="Toggle Rover Floodlight (2400lm LED)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                </button>
+                <button class="btn-icon-tiny" id="btnToggleHud" title="Toggle HUD Overlays (Clean Feed Mode)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+                <button class="btn-icon-tiny" id="btnExpandFusion" title="Maximize Video Feed to High-Res Inspector">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+                </button>
+                <button class="btn-icon-tiny" id="btnSnapshotThermal" title="Snapshot Frame">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="4"></circle><path d="M5 7h1a2 2 0 0 0 2-2 1 1 0 0 1 1-1h6a1 1 0 0 1 1 1 2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"></path></svg>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- BOTTOM RIGHT PANEL: YOLOV8 AI VISION -->
+          <section class="panel panel-yolo-vision">
+            <!-- Header -->
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <div class="icon-frame">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+                    <path d="M12 12L2.5 7.5"></path>
+                    <path d="M12 12v9.5"></path>
+                  </svg>
+                </div>
+                <h3 class="panel-heading">YOLOv8 AI Vision</h3>
+              </div>
+              <div class="feed-badges">
+                <span class="live-badge"><span class="tiny-dot green"></span> LIVE</span>
+                <span class="detection-badge" id="detectionCountBadge">DETECTION: 1</span>
+                <button class="btn-icon-tiny" id="btnExpandYolo" title="Maximize YOLO AI Feed">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- YOLO AI Feed Viewport -->
+            <div class="camera-feed-viewport" id="yoloViewport">
+              <!-- Dynamic Rover Floodlight Beam -->
+              <div class="rover-headlight-beam active" id="yoloHeadlightBeam"></div>
+
+              <img src="/assets/trapped_miner.jpg" alt="Underground Trapped Miner Camera Feed" class="camera-img-layer yolo-img-base" />
+
+              <!-- Scanline and Vignette Overlays -->
+              <div class="scanline-overlay"></div>
+
+              <!-- AI BOUNDING BOX AROUND TRAPPED MINER -->
+              <div class="yolo-bounding-box" id="minerBBox">
+                <!-- Bounding Box Corner Brackets -->
+                <span class="bbox-bracket tl"></span>
+                <span class="bbox-bracket tr"></span>
+                <span class="bbox-bracket bl"></span>
+                <span class="bbox-bracket br"></span>
+
+                <!-- Classification & Confidence Tag -->
+                <div class="bbox-tag">
+                  <span class="tag-text">Miner 0.93</span>
+                </div>
+              </div>
+
+              <!-- FLOATING TELEMETRY CARD (Top Right of Feed) -->
+              <div class="yolo-telemetry-hud" id="yoloTelemetryHud">
+                <div class="telemetry-line status-alert">
+                  <span class="dot-bullet red"></span>
+                  <span class="t-label">Status:</span>
+                  <span class="t-val red-text font-bold">Trapped</span>
+                </div>
+                <div class="telemetry-line">
+                  <span class="target-bullet">⊙</span>
+                  <span class="t-label">Confidence:</span>
+                  <span class="t-val green-text font-mono">93%</span>
+                </div>
+                <div class="telemetry-line">
+                  <span class="target-bullet">⊙</span>
+                  <span class="t-label">Distance:</span>
+                  <span class="t-val font-mono" id="minerDistance">42.6 m</span>
+                </div>
+                <div class="telemetry-line">
+                  <span class="target-bullet">⊙</span>
+                  <span class="t-label">Location:</span>
+                  <span class="t-val font-mono">T-Section B</span>
+                </div>
+              </div>
+
+              <!-- Camera Bottom Label & Timestamp -->
+              <div class="yolo-bottom-strip">
+                <span class="yolo-model-label">YOLOv8 - Person Detection</span>
+                <span class="camera-timestamp" id="yoloTimestamp">2026-09-13 14:32:17</span>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+      <!-- ==================================================== -->
+      <!-- SECONDARY TABS / VIEWS (Hidden by default, activated via sidebar) -->
+      <!-- ==================================================== -->
+      <section class="secondary-view hidden" id="viewAnalytics">
+        <div class="secondary-header">
+          <h2>Subterranean Environmental AI Analytics (LSTM Predictor)</h2>
+          <button class="btn-close-view" data-close="analytics">✕ Back to Dashboard</button>
+        </div>
+        <div class="analytics-grid">
+          <div class="analytics-card main-chart-card">
+            <h3>Methane (CH4) Concentration Forecast vs Lower Explosive Limit (LEL)</h3>
+            <p class="chart-subtitle">LSTM neural network projection based on multi-nodal sensor drift and airflow decay.</p>
+            <div class="chart-canvas-wrap">
+              <canvas id="lstmGasChart" width="800" height="320"></canvas>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-chip ch4">─ Real-Time CH4 (%)</span>
+              <span class="legend-chip lstm">┄ LSTM Predicted Curve</span>
+              <span class="legend-chip danger">─ Critical Explosive Threshold (5.0% LEL)</span>
+            </div>
+          </div>
+
+          <div class="analytics-card multi-sensor-card">
+            <h3>Subterranean Atmospheric Gas Matrix (Level -3)</h3>
+            <p class="chart-subtitle">Continuous dynamic telemetry across all poisonous, toxic, and asphyxiant mine gases.</p>
+            <div class="sensor-gauges-grid">
+              <!-- CH4 (Methane) -->
+              <div class="sensor-gauge-item">
+                <div class="sensor-header-flex">
+                  <span class="sensor-name">CH4 (Methane) - Explosive Limit</span>
+                  <span class="sensor-val font-mono red-text" id="anCh4Val">3.52 %</span>
+                </div>
+                <span class="sensor-bar"><span class="fill red-bg" id="anCh4Bar" style="width: 70%;"></span></span>
+                <div class="sensor-footer-flex">
+                  <span class="sensor-status" id="anCh4Status">CRITICAL HAZARD (LEL 5.0%)</span>
+                  <span class="sensor-limit font-mono">Limit: 1.00%</span>
+                </div>
+              </div>
+
+              <!-- O2 (Oxygen) -->
+              <div class="sensor-gauge-item">
+                <div class="sensor-header-flex">
+                  <span class="sensor-name">O2 (Oxygen Concentration)</span>
+                  <span class="sensor-val font-mono green-text" id="anO2Val">19.1 %</span>
+                </div>
+                <span class="sensor-bar"><span class="fill green-bg" id="anO2Bar" style="width: 82%;"></span></span>
+                <div class="sensor-footer-flex">
+                  <span class="sensor-status" id="anO2Status">BREATHABLE THRESHOLD</span>
+                  <span class="sensor-limit font-mono">Safe Min: 19.5%</span>
+                </div>
+              </div>
+
+              <!-- CO (Carbon Monoxide) -->
+              <div class="sensor-gauge-item">
+                <div class="sensor-header-flex">
+                  <span class="sensor-name">CO (Carbon Monoxide) - Toxic</span>
+                  <span class="sensor-val font-mono yellow-text" id="anCoVal">42 ppm</span>
+                </div>
+                <span class="sensor-bar"><span class="fill yellow-bg" id="anCoBar" style="width: 42%;"></span></span>
+                <div class="sensor-footer-flex">
+                  <span class="sensor-status" id="anCoStatus">ELEVATED TOXICITY</span>
+                  <span class="sensor-limit font-mono">Ceiling: 25 ppm</span>
+                </div>
+              </div>
+
+              <!-- H2S (Hydrogen Sulfide) -->
+              <div class="sensor-gauge-item">
+                <div class="sensor-header-flex">
+                  <span class="sensor-name">H2S (Hydrogen Sulfide) - Rot Gas</span>
+                  <span class="sensor-val font-mono cyan-text" id="anH2sVal">4.1 ppm</span>
+                </div>
+                <span class="sensor-bar"><span class="fill cyan-bg" id="anH2sBar" style="width: 32%;"></span></span>
+                <div class="sensor-footer-flex">
+                  <span class="sensor-status" id="anH2sStatus">NOMINAL DRIFT</span>
+                  <span class="sensor-limit font-mono">Max: 10.0 ppm</span>
+                </div>
+              </div>
+
+              <!-- CO2 (Carbon Dioxide) -->
+              <div class="sensor-gauge-item">
+                <div class="sensor-header-flex">
+                  <span class="sensor-name">CO2 (Carbon Dioxide) - Asphyxiant</span>
+                  <span class="sensor-val font-mono yellow-text" id="anCo2Val">1.82 %</span>
+                </div>
+                <span class="sensor-bar"><span class="fill yellow-bg" id="anCo2Bar" style="width: 48%;"></span></span>
+                <div class="sensor-footer-flex">
+                  <span class="sensor-status" id="anCo2Status">AIRFLOW DECAY DETECTED</span>
+                  <span class="sensor-limit font-mono">Threshold: 1.50%</span>
+                </div>
+              </div>
+
+              <!-- NO2 (Nitrogen Dioxide) -->
+              <div class="sensor-gauge-item">
+                <div class="sensor-header-flex">
+                  <span class="sensor-name">NO2 (Nitrogen Dioxide) - Blasting Fumes</span>
+                  <span class="sensor-val font-mono green-text" id="anNo2Val">2.3 ppm</span>
+                </div>
+                <span class="sensor-bar"><span class="fill green-bg" id="anNo2Bar" style="width: 28%;"></span></span>
+                <div class="sensor-footer-flex">
+                  <span class="sensor-status" id="anNo2Status">STABLE EXHAUST</span>
+                  <span class="sensor-limit font-mono">Limit: 3.0 ppm</span>
+                </div>
+          </div>
+
+          <!-- GPT-4o PREDICTIVE AI EVACUATION & POISONOUS GAS HAZARD INTELLIGENCE -->
+          <div class="analytics-card gpt4-prediction-card">
+            <div class="card-header-flex">
+              <div class="title-with-badge">
+                <span class="tiny-dot cyan"></span>
+                <h3>OpenAI GPT-4o Autonomous Hazard & Evacuation Predictor</h3>
+                <span class="ai-badge-glow">MODEL: GPT-4o</span>
+              </div>
+              <div class="api-key-actions">
+                <button class="btn-cyber-primary" id="btnRunGptPrediction">
+                  <span class="btn-icon">⚡</span> Run GPT-4o Prediction
+                </button>
+              </div>
+            </div>
+            
+            <p class="chart-subtitle">Calculates spatio-temporal gas diffusion, predicts future poisonous gas contents (CH4, CO, H2S, CO2, O3, NO2), and determines the safest evacuation route and position for miners.</p>
+
+            <!-- API Key Config Drawer -->
+            <div class="api-key-bar">
+              <span class="key-label">OpenAI API Key:</span>
+              <input type="password" id="openaiApiKeyInput" value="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" class="key-input font-mono" />
+              <button class="btn-toggle-key" id="btnToggleKeyVis" title="Show/Hide Key">👁</button>
+              <span class="key-status-chip live" id="keyStatusBadge">Connected (GPT-4o)</span>
+            </div>
+
+            <!-- AI Emergency Directive Alert Box -->
+            <div class="ai-directive-banner" id="aiDirectiveBox">
+              <div class="directive-header">
+                <span class="directive-badge">KAVACH COMMAND AI DIRECTIVE</span>
+                <span class="live-pulse-chip"><span class="tiny-dot red"></span> HIGH URGENCY</span>
+              </div>
+              <div class="directive-body" id="aiDirectiveText">
+                Generating real-time GPT-4o predictive assessment...
+              </div>
+            </div>
+
+            <!-- 3-Column Prediction Breakdown Matrix -->
+            <div class="prediction-columns-grid">
+              <!-- Col 1: Safest Evacuation Path & Position -->
+              <div class="pred-subcard evacuation-subcard">
+                <div class="subcard-header">
+                  <span class="subcard-icon">🧭</span>
+                  <h4>Safest Evacuation Route & Miner Position</h4>
+                </div>
+                <div class="route-display-box">
+                  <div class="safest-vector" id="safestRouteVector">
+                    <span class="node clear">T-Section B (Trapped Miner)</span>
+                    <span class="arrow">➔</span>
+                    <span class="node safe">Crosscut 4</span>
+                    <span class="arrow">➔</span>
+                    <span class="node safe">Drift North</span>
+                    <span class="arrow">➔</span>
+                    <span class="node exit">Portal Alpha Exit</span>
+                  </div>
+                  <div class="safe-metrics-row">
+                    <div class="metric"><span class="m-lbl">Safest Position:</span> <strong class="m-val green-text font-mono" id="safestCoords">23.4592°N, 85.1260°E (-290m)</strong></div>
+                    <div class="metric"><span class="m-lbl">Distance to Safety:</span> <strong class="m-val font-mono" id="safeDistance">185 meters</strong></div>
+                    <div class="metric"><span class="m-lbl">Tunnel Status:</span> <strong class="m-val green-text font-mono" id="safeStatus">100% Breathable Vector</strong></div>
+                  </div>
+                  <button class="btn-highlight-route" id="btnHighlightSafePath">📍 Visualize Safest Path on 2D Map</button>
+                </div>
+              </div>
+
+              <!-- Col 2: Spatio-Temporal Gas Diffusion Dynamics -->
+              <div class="pred-subcard diffusion-subcard">
+                <div class="subcard-header">
+                  <span class="subcard-icon">💨</span>
+                  <h4>Gas Diffusion Speed & Time to Toxicity</h4>
+                </div>
+                <div class="diffusion-stats-box">
+                  <div class="diff-gauge-row">
+                    <span class="gauge-lbl">Max Diffusion Velocity:</span>
+                    <span class="gauge-val red-text font-mono" id="diffSpeedVal">1.85 m/s Eastward</span>
+                  </div>
+                  <div class="diff-gauge-row">
+                    <span class="gauge-lbl">Time to Lethal Limit (CH4):</span>
+                    <span class="gauge-val red-text font-mono" id="timeToLethalVal">14 Mins to 5.0% LEL</span>
+                  </div>
+                  <div class="diff-gauge-row">
+                    <span class="gauge-lbl">Ventilation Airflow:</span>
+                    <span class="gauge-val yellow-text font-mono" id="diffAirflowVal">0.42 m/s (Decaying)</span>
+                  </div>
+                  <div class="diffusion-alert-note" id="diffusionNote">
+                    ⚠️ Advection-diffusion front traveling towards T-Section B. Evacuate miners before T+14m.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Col 3: Poisonous Gas Multi-Horizon Prediction (T+10, T+20, T+30) -->
+              <div class="pred-subcard gases-subcard">
+                <div class="subcard-header">
+                  <span class="subcard-icon">⚗️</span>
+                  <h4>Predicted Poisonous Gas Concentrations</h4>
+                </div>
+                <div class="gas-predict-table-wrap">
+                  <table class="gas-predict-table">
+                    <thead>
+                      <tr>
+                        <th>Gas</th>
+                        <th>Current</th>
+                        <th>T+10m</th>
+                        <th>T+20m</th>
+                        <th>T+30m</th>
+                        <th>Risk</th>
+                      </tr>
+                    </thead>
+                    <tbody id="gasPredictTableBody">
+                      <!-- Populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROVER CONTROL TAB -->
+      <section class="secondary-view hidden" id="viewRoverControl">
+        <div class="secondary-header">
+          <h2>Autonomous Subterranean Rover Teleoperation & Payloads</h2>
+          <button class="btn-close-view" data-close="rovercontrol">✕ Back to Dashboard</button>
+        </div>
+        <div class="rover-control-grid">
+          <div class="telemetry-panel-large">
+            <h3>Subsurface Mobility Matrix</h3>
+            <div class="motor-telemetry">
+              <div class="motor-box"><span>Traction Motor 1:</span> <strong class="font-mono" id="motor1Load">88% Load</strong></div>
+              <div class="motor-box"><span>Traction Motor 2:</span> <strong class="font-mono" id="motor2Load">86% Load</strong></div>
+              <div class="motor-box"><span>Track Slip Ratio:</span> <strong class="font-mono green-text" id="trackSlip">2.1%</strong></div>
+              <div class="motor-box"><span>Incline Pitch / Roll:</span> <strong class="font-mono" id="inclineAngle">+12.4° / -3.1°</strong></div>
+            </div>
+            <div class="control-actions">
+              <button class="btn-cyber-primary" id="btnDropSosPayload">📍 Deploy SOS Mesh Node</button>
+              <button class="btn-cyber-warning" id="btnAutoReturn">⚡ Engage Autonomous Return (400m)</button>
+              <button class="btn-cyber-danger" id="btnEmergencyStop">⛔ Rover Emergency Brake</button>
+            </div>
+          </div>
+
+          <!-- MOUSE POINTER CONTROLLED ANALOG JOYSTICK -->
+          <div class="virtual-joystick-panel">
+            <div class="joystick-panel-header">
+              <h3>Mouse-Pointer Rover Teleoperation</h3>
+              <span class="live-pulse-badge">MOUSE TRACKING ACTIVE</span>
+            </div>
+            <div class="mouse-joystick-wrapper">
+              <div class="joystick-base" id="joystickBase">
+                <div class="joystick-ring ring-outer"></div>
+                <div class="joystick-ring ring-mid"></div>
+                <div class="joystick-crosshairs">
+                  <span class="joy-ch vertical"></span>
+                  <span class="joy-ch horizontal"></span>
+                </div>
+                <div class="joystick-knob" id="joystickKnob">
+                  <div class="knob-core"></div>
+                  <div class="knob-glow"></div>
+                </div>
+              </div>
+              <div class="joystick-telemetry-readout font-mono">
+                <div>Vector: <span id="joyVector" class="neon-cyan-text">X: +0.00, Y: +0.00</span></div>
+                <div>Throttle: <span id="joyThrottle" class="neon-green-text">0%</span> | Heading: <span id="joyHeading" class="neon-amber-text">000°</span></div>
+              </div>
+              <p class="joystick-caption">Click & Drag Joystick Knob with Mouse Pointer to Move Rover in Real-Time</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INCIDENT LOG TAB -->
+      <section class="secondary-view hidden" id="viewIncidentLog">
+        <div class="secondary-header">
+          <h2>Mission Incident Log & Telemetry Timeline</h2>
+          <button class="btn-close-view" data-close="incidentlog">✕ Back to Dashboard</button>
+        </div>
+        <div class="incident-timeline" id="incidentLogTimeline">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ==================================================== -->
+    <!-- INCIDENT REPORT PDF MODAL -->
+    <!-- ==================================================== -->
+    <div class="modal-backdrop hidden" id="pdfReportModal">
+      <div class="modal-dialog pdf-preview-dialog">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" class="modal-icon">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <h3>Incident Assessment & Extraction Mission Report</h3>
+          </div>
+          <button class="btn-modal-close" id="btnClosePdfModal">✕</button>
+        </div>
+
+        <div class="modal-body pdf-document-preview" id="pdfPreviewContent">
+          <div class="pdf-paper">
+            <div class="pdf-doc-header">
+              <div class="pdf-doc-logo">
+                <span class="pdf-kavach">KAVACH</span>
+                <span class="pdf-doc-type">SUBTERRANEAN MINE RESCUE MISSION REPORT</span>
+              </div>
+              <div class="pdf-meta-box font-mono">
+                <div><strong>DOC REF:</strong> KAV-2026-0913-004</div>
+                <div><strong>TIMESTAMP:</strong> 13-SEP-2026 14:32:17 UTC+05:30</div>
+                <div><strong>INCIDENT LEVEL:</strong> LEVEL 1 - SEVERE EXPLOSION HAZARD</div>
+              </div>
+            </div>
+
+            <div class="pdf-section">
+              <h4>1. Mission Critical Overview</h4>
+              <table class="pdf-table">
+                <tr><th>Subterranean Sector</th><td>Level -3 (Depth: -312 meters)</td><th>GPS Surface Datum</th><td>23.4567° N, 85.1234° E</td></tr>
+                <tr><th>Assigned Rover</th><td>KAVACH-ROVER-04 (Status: Online)</td><th>Battery Remaining</th><td>78% (Range: 400m Safe Return)</td></tr>
+                <tr><th>Primary Hazard</th><td>CH4 Surge (3.52% approaching 5% LEL)</td><th>LSTM Explosion Window</th><td>14 Minutes Countdown</td></tr>
+              </table>
+            </div>
+
+            <div class="pdf-section">
+              <h4>2. AI Vision & Victim Detection Status</h4>
+              <table class="pdf-table highlight-table">
+                <tr>
+                  <th>Detected Subject</th>
+                  <th>Model Confidence</th>
+                  <th>Distance from Rover</th>
+                  <th>Subterranean Grid</th>
+                  <th>Victim Condition</th>
+                </tr>
+                <tr>
+                  <td><strong>Miner #1 (Trapped)</strong></td>
+                  <td>93.4% (YOLOv8)</td>
+                  <td>42.6 meters</td>
+                  <td>T-Section B, Gallery 4</td>
+                  <td><span class="tag-critical">Conscious / Trapped by timber props</span></td>
+                </tr>
+              </table>
+            </div>
+
+            <div class="pdf-section">
+              <h4>3. Atmospheric Gas Matrix & Ventilation Assessment</h4>
+              <table class="pdf-table">
+                <tr><th>Gas Specie</th><th>Measured Concentration</th><th>Permissible Limit</th><th>Threat Rating</th></tr>
+                <tr><td>Methane (CH4)</td><td>3.52%</td><td>1.00%</td><td class="red-bold">CRITICAL (LEL 5.0%)</td></tr>
+                <tr><td>Oxygen (O2)</td><td>19.2%</td><td>19.5% min</td><td class="yellow-bold">MARGINAL (Breathable Zone Defined)</td></tr>
+                <tr><td>Carbon Monoxide (CO)</td><td>42 ppm</td><td>25 ppm</td><td class="yellow-bold">ELEVATED TOXICITY</td></tr>
+                <tr><td>Hydrogen Sulfide (H2S)</td><td>4.1 ppm</td><td>10 ppm</td><td class="green-bold">STABLE</td></tr>
+              </table>
+            </div>
+
+            <div class="pdf-section">
+              <h4>4. Safe Evacuation Corridor & Dropped SOS Nodes</h4>
+              <p>Green Safe Zone route mapped from Main Shaft (0m) along Galleries A & B to current Rover location at 265m. SOS Node #1 deployed at East Junction (525m, 175m) providing dual-band RF mesh relay back to command post.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-cyber-outline" id="btnPrintReport">Print Preview</button>
+          <button class="btn-cyber-primary" id="btnDownloadPdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download Official Signed PDF
+          </button>
+        </div>
+      </div>
+    <!-- ==================================================== -->
+    <!-- PERSONNEL BIO-VITALS & LOCATION MODAL -->
+    <!-- ==================================================== -->
+    <div class="modal-backdrop hidden" id="minerVitalsModal">
+      <div class="modal-dialog vitals-dialog">
+        <div class="modal-header">
+          <div class="modal-title-row">
+            <span class="worker-helmet-modal">⛑</span>
+            <div>
+              <h3 id="modalWorkerName">M-104: Rakesh Sharma</h3>
+              <span class="sub-modal-tag" id="modalWorkerRole">Senior Drill Operator • Shift B</span>
+            </div>
+          </div>
+          <button class="btn-modal-close" id="btnCloseVitalsModal">✕</button>
+        </div>
+        <div class="modal-body vitals-modal-body">
+          <!-- Position & Coordinates Card -->
+          <div class="vitals-grid-card">
+            <h4>Subterranean Geolocation & Position</h4>
+            <div class="vital-stats-row">
+              <div class="v-stat"><span class="v-label">Latitude:</span> <strong class="font-mono" id="modalLat">23.4578° N</strong></div>
+              <div class="v-stat"><span class="v-label">Longitude:</span> <strong class="font-mono" id="modalLng">85.1245° E</strong></div>
+              <div class="v-stat"><span class="v-label">Depth:</span> <strong class="font-mono neon-cyan-text" id="modalDepth">-314 meters</strong></div>
+              <div class="v-stat"><span class="v-label">Grid Sector:</span> <strong class="font-mono" id="modalSector">T-Section B, Gallery 4</strong></div>
+            </div>
+          </div>
+
+          <!-- Bio-Telemetry Vitals Card -->
+          <div class="vitals-grid-card">
+            <h4>Real-Time Smart Hardhat & Bio-Vitals</h4>
+            <div class="vital-stats-row">
+              <div class="v-stat"><span class="v-label">Heart Rate:</span> <strong class="font-mono red-text" id="modalHr">104 BPM</strong> (Tachycardia)</div>
+              <div class="v-stat"><span class="v-label">Oxygen Sat (SpO2):</span> <strong class="font-mono green-text" id="modalSpo2">92%</strong></div>
+              <div class="v-stat"><span class="v-label">Body Temp:</span> <strong class="font-mono" id="modalTemp">37.2°C</strong></div>
+              <div class="v-stat"><span class="v-label">Respiration:</span> <strong class="font-mono" id="modalResp">22 rpm</strong></div>
+            </div>
+          </div>
+
+          <!-- Ambient Atmospheric Exposure Card -->
+          <div class="vitals-grid-card">
+            <h4>Local Atmospheric Gas Threat Exposure</h4>
+            <div class="vital-stats-row">
+              <div class="v-stat"><span class="v-label">Ambient CH4:</span> <strong class="font-mono red-text" id="modalCh4">3.68%</strong> (Hazard)</div>
+              <div class="v-stat"><span class="v-label">Ambient O2:</span> <strong class="font-mono yellow-text" id="modalO2">18.8%</strong> (Hypoxia Alert)</div>
+              <div class="v-stat"><span class="v-label">Ambient CO:</span> <strong class="font-mono yellow-text" id="modalCo">46 ppm</strong> (Elevated)</div>
+              <div class="v-stat"><span class="v-label">Filter Life:</span> <strong class="font-mono" id="modalFilter">42 Mins Remaining</strong></div>
+            </div>
+          </div>
+
+          <!-- Extraction Status -->
+          <div class="extraction-status-box">
+            <span class="status-indicator-badge critical" id="modalStatusBadge">PRIORITY 1 - IMMEDIATE RESCUE EXTRACTION</span>
+            <p id="modalConditionNotes">Subject is conscious, pinned at lower extremity by timber supports. Distance to Rover: 42.6 meters. Rescue Team 1 dispatching stabilization kit.</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-cyber-outline" id="btnCloseVitalsModalBtn">Dismiss</button>
+          <button class="btn-cyber-primary" id="btnDispatchRescueToWorker">🚨 Coordinate Rescue Vector</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FULLSCREEN / ENLARGED HIGH-RES VIDEO INSPECTION MODAL -->
+    <div class="video-modal-backdrop" id="videoModal" style="display: none;">
+      <div class="video-modal-dialog">
+        <div class="video-modal-header">
+          <div class="video-modal-title">
+            <span class="tiny-dot green"></span>
+            <span id="videoModalTitle">ROVER GIMBAL FEED - HIGH-RESOLUTION STREAM</span>
+            <span class="quality-badge">4K ULTRA-HD</span>
+          </div>
+          <div class="video-modal-actions">
+            <button class="btn-modal-action active" id="btnModalZoom1x">1x Normal</button>
+            <button class="btn-modal-action" id="btnModalZoom15x">1.5x Zoom</button>
+            <button class="btn-modal-action" id="btnModalZoom2x">2x Zoom</button>
+            <button class="btn-modal-close" id="btnCloseVideoModal">✕</button>
+          </div>
+        </div>
+        <div class="video-modal-body" id="videoModalBody">
+          <video id="videoModalVideo" src="/assets/mine_tunnel_drive.webm" loop muted playsinline style="display: none; max-width: 100%; max-height: 100%; object-fit: contain;"></video>
+          <img id="videoModalImg" src="/assets/optical_tunnel.jpg" alt="Maximized Feed" />
+          <div class="video-modal-overlay-info">
+            <span class="font-mono" id="videoModalTelemetry">LAT: 23.4567 | LONG: 85.1234 | DEPTH: -312m | CH4: 3.52% | HEADLIGHT: 2400lm ACTIVE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

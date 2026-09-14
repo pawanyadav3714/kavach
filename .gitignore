@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Production build
+dist/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment & logs
+.env
+*.log
+.DS_Store
+desktop.ini
