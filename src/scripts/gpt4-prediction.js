@@ -10,7 +10,7 @@
  * 6. Visualizes the AI-calculated evacuation path on the 2D Underground Mine Map.
  */
 
-export const DEFAULT_OPENAI_API_KEY = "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";
+export const DEFAULT_OPENAI_API_KEY = "";
 
 const SYSTEM_PROMPT = `You are the KAVACH Emergency Command AI. You receive real-time JSON arrays containing current and forecasted gas levels (Methane, Ozone, Sulfur), diffusion rates, and tunnel topology. Your job is to output a maximum 3-sentence, high-urgency rescue directive. State the highest gas threat, the estimated time until lethal limits are reached, and explicitly state the safest exit route by naming the clear tunnels. Never output conversational filler.`;
 
@@ -122,44 +122,52 @@ export async function executeGpt4Prediction(userInitiated = true) {
 
   let directiveText = "";
 
-  try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model: "gpt-4o",
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: `Real-time mine sensor and topology payload:\n${JSON.stringify(gptPayload, null, 2)}` }
-        ],
-        temperature: 0.2,
-        max_tokens: 180
-      })
-    });
+  if (apiKey && apiKey.startsWith("sk-")) {
+    try {
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: `Real-time mine sensor and topology payload:\n${JSON.stringify(gptPayload, null, 2)}` }
+          ],
+          temperature: 0.2,
+          max_tokens: 180
+        })
+      });
 
-    if (response.ok) {
-      const data = await response.json();
-      directiveText = data.choices?.[0]?.message?.content?.trim() || "";
-      if (keyStatus) {
-        keyStatus.textContent = "Live Connected (GPT-4o)";
-        keyStatus.className = "key-status-chip live";
+      if (response.ok) {
+        const data = await response.json();
+        directiveText = data.choices?.[0]?.message?.content?.trim() || "";
+        if (keyStatus) {
+          keyStatus.textContent = "Live Connected (GPT-4o)";
+          keyStatus.className = "key-status-chip live";
+        }
+      } else {
+        const errJson = await response.json().catch(() => ({}));
+        console.warn("OpenAI API notice (using built-in KAVACH predictive AI engine):", errJson);
+        directiveText = generateLocalDirective(currentTelemetry, ch4RemainingMinutes, diffusionVelocity);
+        if (keyStatus) {
+          keyStatus.textContent = "AI Engine Active (Quota Standby)";
+          keyStatus.className = "key-status-chip standby";
+        }
       }
-    } else {
-      const errJson = await response.json().catch(() => ({}));
-      console.warn("OpenAI API notice (using built-in KAVACH predictive AI engine):", errJson);
-      // Generate authentic emergency directive matching the exact system instruction
+    } catch (err) {
+      console.warn("Network offline, generating predictive directive locally:", err);
       directiveText = generateLocalDirective(currentTelemetry, ch4RemainingMinutes, diffusionVelocity);
-      if (keyStatus) {
-        keyStatus.textContent = "AI Engine Active (Quota Standby)";
-        keyStatus.className = "key-status-chip standby";
-      }
     }
-  } catch (err) {
-    console.warn("Network offline, generating predictive directive locally:", err);
+  } else {
+    // Built-in high-precision edge autonomous prediction
     directiveText = generateLocalDirective(currentTelemetry, ch4RemainingMinutes, diffusionVelocity);
+    if (keyStatus) {
+      keyStatus.textContent = "AI Engine Active (Edge Autonomous)";
+      keyStatus.className = "key-status-chip live";
+    }
   }
 
   // Display directive

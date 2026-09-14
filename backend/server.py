@@ -7,11 +7,13 @@ Dynamic A* Evacuation Pathfinding & LLM Rescue Directive Generation.
 Smart India Hackathon (SIH 2026)
 """
 
+import os
 import math
 import heapq
 import time
 from typing import List, Dict, Tuple, Any, Optional
 from datetime import datetime, timezone
+from dotenv import load_dotenv
 import numpy as np
 import torch
 import torch.nn as nn
@@ -20,12 +22,13 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from openai import OpenAI
 
+# Load local environment variables if present
+load_dotenv()
+
 # -----------------------------------------------------------------------------
 # 1. CONFIGURATION & TOXICITY THRESHOLDS (OSHA / DGMS Standard)
 # -----------------------------------------------------------------------------
-OPENAI_API_KEY = (
-    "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"
-)
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "YOUR_OPENAI_API_KEY")
 
 # Critical Toxicity Limits (LEL or Lethal Thresholds)
 THRESHOLDS = {
@@ -294,7 +297,7 @@ def dynamic_a_star(graph: TunnelGraph, start_node: str, goal_node: str) -> Dict[
 # -----------------------------------------------------------------------------
 # 6. OPENAI LLM EMERGENCY DIRECTIVE GENERATOR
 # -----------------------------------------------------------------------------
-openai_client = OpenAI(api_key=OPENAI_API_KEY)
+openai_client = OpenAI(api_key=OPENAI_API_KEY) if (OPENAI_API_KEY and OPENAI_API_KEY.startswith("sk-")) else None
 
 SYSTEM_PROMPT = (
     "You are the KAVACH Emergency Command AI. You receive real-time JSON arrays containing "
@@ -318,26 +321,29 @@ def generate_emergency_directive(evacuation_result: Dict[str, Any], gas_summary:
         "diffusion_speed_m_s": gas_summary.get("max_diffusion_velocity")
     }
 
-    try:
-        response = openai_client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": f"Sensor & Routing Telemetry: {prompt_payload}"}
-            ],
-            temperature=0.2,
-            max_tokens=150
-        )
-        return response.choices[0].message.content.strip()
-    except Exception as e:
-        # Resilient offline fallback in case of connection limits
-        path_str = " -> ".join(evacuation_result.get("path", []))
-        return (
-            f"CRITICAL ALERT: {gas_summary.get('critical_gas')} in {gas_summary.get('critical_zone')} "
-            f"will breach lethal thresholds in {gas_summary.get('min_time_to_toxicity_min')} minutes. "
-            f"Evacuate immediately via clear vector: {path_str}. "
-            f"Deploy ventilation scrubbers to arrest {gas_summary.get('max_diffusion_velocity')} m/s diffusion plume."
-        )
+    if openai_client:
+        try:
+            response = openai_client.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": f"Sensor & Routing Telemetry: {prompt_payload}"}
+                ],
+                temperature=0.2,
+                max_tokens=150
+            )
+            return response.choices[0].message.content.strip()
+        except Exception as e:
+            pass
+
+    # Resilient offline fallback in case API key is absent or offline
+    path_str = " -> ".join(evacuation_result.get("path", []))
+    return (
+        f"CRITICAL ALERT: {gas_summary.get('critical_gas')} in {gas_summary.get('critical_zone')} "
+        f"will breach lethal thresholds in {gas_summary.get('min_time_to_toxicity_min')} minutes. "
+        f"Evacuate immediately via clear vector: {path_str}. "
+        f"Deploy ventilation scrubbers to arrest {gas_summary.get('max_diffusion_velocity')} m/s diffusion plume."
+    )
 
 # -----------------------------------------------------------------------------
 # 7. FASTAPI PIPELINE & ENDPOINTS
