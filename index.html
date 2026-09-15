@@ -41,33 +41,136 @@
         </div>
       </div>
 
-      <!-- Center LSTM Alert Banner -->
-      <div class="alert-banner" id="lstmAlertBanner">
-        <div class="alert-icon-box">
-          <svg class="hazard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-            <line x1="12" y1="9" x2="12" y2="13"/>
-            <circle cx="12" cy="17" r="1" fill="currentColor"/>
-          </svg>
+      <!-- Center LSTM Alert Banner: Official Industrial Safety & Evacuation HUD -->
+      <div class="alert-banner official-alert-hud" id="lstmAlertBanner" role="alert">
+        <!-- Official Hazard Strobe Beacon -->
+        <div class="alert-beacon-col" title="DGMS Tier-1 Atmospheric Hazard Beacon">
+          <div class="hazard-strobe-beacon" id="hazardBeacon">
+            <span class="strobe-ring ring-1"></span>
+            <span class="strobe-ring ring-2"></span>
+            <div class="beacon-core">
+              <svg class="hazard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <circle cx="12" cy="17" r="1.2" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+          <span class="hazard-tier-tag">TIER 1</span>
         </div>
+
+        <!-- Official Alert Details & Telemetry -->
         <div class="alert-details">
-          <div class="alert-headline">
-            <span class="alert-title">LSTM Alert:</span>
-            <span class="countdown-timer" id="lstmCountdown">14 Mins to Explosive LEL</span>
+          <!-- Top Row: Protocol Title + Monospace Tactical Countdown (Zero Line Breaks) -->
+          <div class="alert-headline-row">
+            <div class="alert-protocol-badge">
+              <span class="protocol-dot"></span>
+              <span class="protocol-text">DGMS CRITICAL HAZARD</span>
+              <span class="model-tag">LSTM</span>
+            </div>
+            <div class="countdown-hud-box" title="Predicted Time to Explosive Lower Explosive Limit (5.0% LEL)">
+              <span class="t-minus-tag">T-MINUS</span>
+              <span class="countdown-timer" id="lstmCountdown">13m 45s TO EXPLOSIVE LEL</span>
+            </div>
           </div>
-          <div class="alert-subline">
-            <span class="danger-dot"></span>
-            <span>CH4 Level Critical</span>
-            <span class="separator">|</span>
-            <span class="action-text">Take Immediate Action</span>
+
+          <!-- Bottom Row: Live Atmospheric Readings & Emergency Directive -->
+          <div class="alert-subline-row">
+            <div class="alert-gas-badge">
+              <span class="danger-dot-pulse"></span>
+              <span class="gas-name">CH₄:</span>
+              <span class="gas-val" id="alertCh4Val">3.52%</span>
+              <span class="gas-threshold">(CRITICAL &gt; 2.0% LEL)</span>
+            </div>
+            <span class="alert-divider">❘</span>
+            <div class="alert-directive-badge">
+              <span class="directive-icon">⚠️</span>
+              <span class="directive-text">ACTION: IMMEDIATE EVACUATION ORDERED</span>
+            </div>
           </div>
         </div>
-        <button class="alert-dismiss-btn" id="audioAlarmToggle" title="Toggle Hazard Audio Alert">
-          <svg class="sound-icon sound-active" id="soundIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-          </svg>
-        </button>
+
+        <!-- Official Siren Audio Controller & Tone Selector -->
+        <div class="alert-siren-controller" id="sirenControlPanel">
+          <div class="siren-status-wrap" id="sirenStatusBadge" title="Click to Test Official Alert Siren">
+            <div class="siren-eq-visualizer" id="sirenVisualizer">
+              <span class="eq-bar bar-1"></span>
+              <span class="eq-bar bar-2"></span>
+              <span class="eq-bar bar-3"></span>
+              <span class="eq-bar bar-4"></span>
+            </div>
+            <div class="siren-meta-text">
+              <span class="siren-state-label" id="sirenStateLabel">SIREN: ARMED</span>
+              <span class="siren-profile-badge" id="sirenProfileName">ISO 7731 Klaxon</span>
+            </div>
+          </div>
+
+          <!-- Mute / Unmute Push Button -->
+          <button class="alert-dismiss-btn official-siren-btn" id="audioAlarmToggle" title="Toggle Emergency Siren (Mute/Unmute)" aria-label="Toggle Siren">
+            <svg class="sound-icon sound-active" id="soundIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path class="wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path class="wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+          </button>
+
+          <!-- Tone Selector Dropdown Trigger -->
+          <div class="siren-tone-menu-anchor">
+            <button class="btn-siren-tone" id="btnSirenToneMenu" title="Change Official Alert Sound Profile" type="button">
+              <span>TONE</span>
+              <svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="siren-tone-dropdown hidden" id="sirenToneDropdown">
+              <div class="tone-dropdown-title">OFFICIAL EMERGENCY TONES</div>
+              <button class="tone-select-item active" data-profile="iso7731" type="button">
+                <span class="tone-indicator"></span>
+                <div class="tone-label-group">
+                  <div class="tone-name-row">
+                    <strong>ISO 7731 Klaxon</strong>
+                    <span class="badge-official">Official</span>
+                  </div>
+                  <small>Dual-tone industrial mine horn (960Hz / 770Hz)</small>
+                </div>
+              </button>
+              <button class="tone-select-item" data-profile="masterWarning" type="button">
+                <span class="tone-indicator"></span>
+                <div class="tone-label-group">
+                  <div class="tone-name-row">
+                    <strong>Aviation Master Warning</strong>
+                    <span class="badge-scada">SCADA</span>
+                  </div>
+                  <small>Command cockpit dual-tone resonant chime</small>
+                </div>
+              </button>
+              <button class="tone-select-item" data-profile="evacSiren" type="button">
+                <span class="tone-indicator"></span>
+                <div class="tone-label-group">
+                  <div class="tone-name-row">
+                    <strong>Mine Evacuation Siren</strong>
+                    <span class="badge-siren">Hi-Lo</span>
+                  </div>
+                  <small>Rapid two-tone underground evacuation horn</small>
+                </div>
+              </button>
+              <button class="tone-select-item" data-profile="temporal3" type="button">
+                <span class="tone-indicator"></span>
+                <div class="tone-label-group">
+                  <div class="tone-name-row">
+                    <strong>NFPA Temporal-3 Pulse</strong>
+                    <span class="badge-nfpa">NFPA 72</span>
+                  </div>
+                  <small>Standard 3-pulse life-safety emergency pattern</small>
+                </div>
+              </button>
+              <div class="tone-dropdown-footer">
+                <button class="btn-test-tone" id="btnTestCurrentTone" type="button">
+                  <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                  TEST ALARM SOUND
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Right Controls: Battery Range, PDF Export, System Status -->
@@ -151,14 +254,6 @@
           <button class="nav-item active" data-tab="dashboard">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
             <span>Dashboard</span>
-          </button>
-          <button class="nav-item" data-tab="mapview">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
-            <span>Map View</span>
-          </button>
-          <button class="nav-item" data-tab="camerafeeds">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
-            <span>Camera Feeds</span>
           </button>
           <button class="nav-item" data-tab="analytics">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10H12V2z"></path><path d="M12 12L2.5 7.5"></path><path d="M12 12v9.5"></path></svg>

@@ -49,9 +49,8 @@ function setupNavigation() {
 
       const tab = item.dataset.tab;
 
-      if (tab === 'dashboard' || tab === 'mapview' || tab === 'camerafeeds') {
+      if (tab === 'dashboard') {
         hideAllSecondaryViews();
-        // If mapview, can optionally focus or maximize left panel; if camera feeds, right panel
       } else if (tab === 'analytics') {
         secondaryViews.forEach(v => v.classList.add('hidden'));
         mainDashboard.style.display = 'none';
